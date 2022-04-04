@@ -2,7 +2,7 @@
 
 ## Description
 
-Last updated: 31 March 2022
+Last updated: 4 April 2022
 
 ## Requirements
 
@@ -359,6 +359,16 @@ cdvirtualenv
 cd jaksafe-engine/jaksafe
 cp jaksafe/settings.py.sample jaksafe/settings.py
 nano jaksafe/settings.py
+  # disable debug mode for production
+  #DEBUG = True
+  DEBUG = False
+  
+  # set ALLOWED_HOSTS for production
+  # wildcard * is unsafe, should use jaksafe.domain
+  #ALLOWED_HOSTS = []
+  #ALLOWED_HOSTS = ['jaksafe.domain']
+  ALLOWED_HOSTS = ['*']
+  
   # adjust the MySQL database connection settings in DATABASES
   # adjust the PostgreSQL database connection settings in DATABASES
   DATABASES = {

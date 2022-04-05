@@ -2,7 +2,7 @@
 
 ## Description
 
-Last updated: 4 April 2022
+Last updated: 5 April 2022
 
 ## Requirements
 
@@ -43,8 +43,8 @@ cd ~
 sudo apt update
 sudo apt install -y build-essential python-pip python-dev software-properties-common git
 sudo pip2 install virtualenv virtualenvwrapper
-echo 'export WORKON_HOME=$HOME/.virtualenvs' | tee --append ~/.bashrc
-echo 'source /usr/local/bin/virtualenvwrapper.sh' | tee --append ~/.bashrc
+echo 'export WORKON_HOME=$HOME/.virtualenvs' | tee --append ~/.bashrc > /dev/null
+echo 'source /usr/local/bin/virtualenvwrapper.sh' | tee --append ~/.bashrc > /dev/null
 source ~/.bashrc
 ```
 
@@ -60,7 +60,8 @@ echo 'deb http://apt.postgresql.org/pub/repos/apt/ bionic-pgdg main' | sudo tee 
 wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
 
 sudo apt update
-sudo apt install -y postgresql-9.6 postgresql-contrib-9.6 postgresql-9.6-postgis-2.4
+sudo apt install -y postgresql-9.6 postgresql-contrib-9.6 postgresql-9.6-postgis-2.4 libpq-dev
+  Ok
 
 # check postgresql version
 pg_config --version
@@ -68,14 +69,14 @@ pg_config --version
 
 # configure postgresql for password authentication
 sudo cp /etc/postgresql/9.6/main/pg_hba.conf /etc/postgresql/9.6/main/pg_hba.conf.orig
-echo 'local all all md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf
-echo 'host all all 127.0.0.1/32 md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf
+echo 'local all all md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf > /dev/null
+echo 'host all all 127.0.0.1/32 md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf > /dev/null
 sudo cp /etc/postgresql/9.6/main/postgresql.conf /etc/postgresql/9.6/main/postgresql.conf.orig
-echo "listen_addresses = '*'" | sudo tee --append /etc/postgresql/9.6/main/postgresql.conf
+echo "listen_addresses = '*'" | sudo tee --append /etc/postgresql/9.6/main/postgresql.conf > /dev/null
 sudo systemctl restart postgresql
 
 # !!!only for development: allow connecting to db from any host
-echo 'host all all 0.0.0.0/0 md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf
+echo 'host all all 0.0.0.0/0 md5' | sudo tee --append /etc/postgresql/9.6/main/pg_hba.conf > /dev/null
 sudo systemctl restart postgresql
 ```
 
@@ -98,6 +99,7 @@ sudo mysql
   SELECT user,authentication_string,plugin,host FROM mysql.user;
   ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'mysqlrootuserpassword';
   FLUSH PRIVILEGES;
+  exit
 
 # check mysql version
 mysqld --version
@@ -151,6 +153,7 @@ sudo -u postgres psql --command="CREATE EXTENSION postgis; CREATE EXTENSION post
 psql -h localhost -U jaksafe jaksafe_hazard
   jaksafepassword
   \d
+  \q
 
 # check postgis version
 sudo -u postgres psql -d jaksafe_hazard -c "SELECT postgis_full_version()"
@@ -321,9 +324,9 @@ mkdir ~/jaksafe_dbdumps
 
 cd ~/jaksafe_dbdumps
 
-pg_restore --host localhost --port 5432 --username "postgres" --dbname "jaksafe_hazard" --password --schema-only --no-owner --role=jaksafe --verbose 20160513_jaksafe_hazard.backup
+pg_restore --host localhost --port 5432 --username "postgres" --dbname "jaksafe_hazard" --password --schema-only --no-owner --role=jaksafe --verbose 20220331_jaksafe_hazard.backup
   postgresuserpassword
-pg_restore --host localhost --port 5432 --username "postgres" --dbname "jaksafe_hazard" --password --data-only --no-owner --role=jaksafe --disable-triggers --verbose 20160513_jaksafe_hazard.backup
+pg_restore --host localhost --port 5432 --username "postgres" --dbname "jaksafe_hazard" --password --data-only --no-owner --role=jaksafe --disable-triggers --verbose 20220331_jaksafe_hazard.backup
   postgresuserpassword
 
 # import rw boundary (!!! skip if dbdump is >= 20220331)
@@ -343,7 +346,7 @@ sudo -u postgres psql jaksafe_hazard --command="GRANT ALL ON ALL FUNCTIONS IN SC
 psql -h localhost -U postgres -a -d jaksafe_hazard -f /home/user/.virtualenvs/jaksafe/jaksafe-engine/jaksafe_etc/predef_pgsql.sql
   postgresuserpassword
 
-mysql -u jaksafe -p jaksafe < jaksafe3_synced.sql
+mysql -u jaksafe -p jaksafe < 20220331_jaksafe.sql
   jaksafepassword
 
 # create predef tables (!!! skip if dbdump is >= 20220331)
@@ -413,11 +416,30 @@ psql -h localhost -U jaksafe jaksafe_hazard
   alter table adhoc_dala_result rename to adhoc_dala_result_backup;
   alter table auto_dala_result rename to auto_dala_result_backup;
 
+!!!! libgeos-dev breaks django 1.9.x due to version name
+  GEOSException: Could not parse version info string "3.7.1-CAPI-1.11.1 27a5e771"
+  WORKAROUND instead of upgrading django
+  https://stackoverflow.com/questions/18643998/geodjango-geosexception-error
+  workon jaksafe
+  cdvirtualenv
+  cd lib/python2.7/site-packages/django/contrib/gis/geos
+  cp libgeos.py libgeos.py.orig
+  nano libgeos.py
+      def geos_version_info():
+          ####ver = geos_version().decode()
+          ver = geos_version().decode().split(' ')[0]
+  cdvirtualenv
+  cd jaksafe-engine/jaksafe
+
 # check migrations status
 python manage.py showmigrations
 
 # run any missed migrations (!!! skip if dbdump is >= 20220331)
 python manage.py migrate
+
+# copy assets to static root
+python manage.py collecstatic
+  yes
 
 # SKIP SECTION START
 #python manage.py makemigrations
@@ -435,24 +457,13 @@ python manage.py migrate
 ### Run JakSAFE webapp
 
 ```
-!!!! libgeos-dev breaks django 1.9.x due to version name
-  GEOSException: Could not parse version info string "3.7.1-CAPI-1.11.1 27a5e771"
-  WORKAROUND instead of upgrading django
-  https://stackoverflow.com/questions/18643998/geodjango-geosexception-error
-  workon jaksafe
-  cdvirtualenv
-  cd lib/python2.7/site-packages/django/contrib/gis/geos
-  cp libgeos.py libgeos.py.orig
-  nano libgeos.py
-      def geos_version_info():
-          ####ver = geos_version().decode()
-          ver = geos_version().decode().split(' ')[0]
-
-# test run jaksafe web
+# test run jaksafe web in screen session
+screen -S jaksafe
 workon jaksafe
 cdvirtualenv
 cd jaksafe-engine/jaksafe
 python manage.py runserver 0.0.0.0:8080
+# press ctrl-a then d to exit screen session
 
 # access http://serverip:8080
   login with admin theadminpassword
@@ -474,6 +485,8 @@ sudo crontab -e
 ### ETC: notes
 
 ```
+cd ~/jaksafe_dbdumps
+
 # backup postgresql db
 pg_dump --host 127.0.0.1 --port 5432 --username "postgres" --format custom --blobs --verbose --file "YYYYMMDD_jaksafe_hazard.backup" "jaksafe_hazard"
   postgresuserpassword

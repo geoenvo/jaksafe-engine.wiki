@@ -157,7 +157,7 @@ psql -h localhost -U jaksafe jaksafe_hazard
 
 # check postgis version
 sudo -u postgres psql -d jaksafe_hazard -c "SELECT postgis_full_version()"
-  POSTGIS="2.4.4 r16526" (liblwgeom version mismatch: "2.4.3 r16312") PGSQL="96" GEOS="3.7.1-CAPI-1.11.1 27a5e771" PROJ="Rel. 4.9.3, 15 August 2016" GDAL="GDAL 2.2.3, released 2017/11/20" LIBXML="2.9.4" LIBJSON="0.12.1" LIBPROTOBUF="1.2.1" TOPOLOGY RASTER
+  POSTGIS="2.4.4 r16526" PGSQL="96" GEOS="3.7.1-CAPI-1.11.1 27a5e771" PROJ="Rel. 4.9.3, 15 August 2016" GDAL="GDAL 2.2.3, released 2017/11/20" LIBXML="2.9.4" LIBJSON="0.12.1" LIBPROTOBUF="1.2.1" TOPOLOGY RASTER
 ```
 
 ### Install QGIS and other library requirements

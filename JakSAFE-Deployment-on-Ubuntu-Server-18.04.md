@@ -362,6 +362,9 @@ cdvirtualenv
 cd jaksafe-engine/jaksafe
 cp jaksafe/settings.py.sample jaksafe/settings.py
 nano jaksafe/settings.py
+  # generate new secret key from http://www.miniwebtool.com/django-secret-key-generator/
+  SECRET_KEY = 'new_secret_key'
+  
   # disable debug mode for production
   #DEBUG = True
   DEBUG = False

@@ -2,7 +2,7 @@
 
 ## Description
 
-Last updated: 5 April 2022
+Last updated: 26 April 2022
 
 ## Requirements
 
@@ -13,6 +13,12 @@ Last updated: 5 April 2022
 ### Initial configuration
 
 ```
+# set server timezone
+date
+sudo dpkg-reconfigure tzdata
+  Asia
+  Jakarta
+
 # configure static ip address for server
 sudo nano /etc/netplan/00-installer-config.yaml
   network:

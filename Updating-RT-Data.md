@@ -1,0 +1,122 @@
+# Data Preparation
+## Pengantar
+Tahapan yang perlu dilakukan untuk menambahkan kalkulasi DaLA sampai tingkat RT adalah sebagai berikut:
+1. Persiapkan basis data **Main Table** termasuk:
+ * boundary (boundary_rw dan boundary_rt)
+ * road_exposure
+ * building_exposure atau building_exposure_kelas (yang sudah ditambahkan kelas contour delineation)
+ * asset 
+ * asset_aggregate
+ * asumsi_kendaraan
+2. Persiapkan **Precalculation Table** di bawah, dengan merunning *script_precalc.sql* dan menghasilkan tabel-tabel berikut:
+ * asset_rw_unit
+ * asset_rw
+ * asset_rw_kelas
+ * asset_rw_jalan
+ * asset_jalan_kelas
+ * kendaraan_rw
+ * kendaraan_rw_loss
+ * asset_rw_dal
+ * kendaraan_rw_kelas
+
+# MAIN TABLE
+## BOUNDARY
+File original boundary.shp diagregasikan per RW. Dalam fase ini, kita akan meng-agregasikan sampai tingkat RT. Dengan demikian kita akan menghasilkan boundary_rt.shp dan tabel boundary_rt.
+
+### boundary_rw
+*Input:*
+- RT shapefile (Batas_RW_Update_09032022.shp) data ini didapatkan dari Dinas Citata DKI Jakarta. Data ini akan ditransformasikan menjadi boundary_rw yang sesuai dengan format Main Table yang akan digunakan untuk membuat data asset dan agregat asset per RW.
+
+*Process*
+1. Transformasikan Projection data dari **EPSG:4326 - WGS 84** ke **Project CRS:EPSG:4328 - WGS 84 / UTM Zone 48S**
+* Vector > Data Management Tools > Reproject Layer > Save as new File boundary_rw.shp
+2. Data clean-up:
+  - Remove Kab Kep Seribu
+  - Clean-up several polygon vertices (akan ketemu vertice yang bikin error pada saat joint dengan data building_exposure_kelas.shp).
+3. Rename and Remove several fields:
+ - Lakukan perubahan nama field di QGIS menjadi: 
+![image](https://user-images.githubusercontent.com/4919662/168070949-37f24e6f-cde0-46f5-9020-581670b13d86.png)
+
+Rename from previous fields:
+* rw = WADMRW
+* kelurahan = WADMKD
+* kecamatan = WADMKC
+* kota = WADMKK
+* id_rt = KDGPUM
+* id_rw = KDFPUM
+* id_kel = KDEPUM
+* id_kec = KDCPUM
+* id_kab = KDPKAB
+* area_m2 = hitung luas polygon menggunakan expression dialog dengan geometry $area 
+
+Hasil Shapefile:
+
+### boundary_rt
+*Input:*
+- RT shapefile (Batas_Administrasi_RT_DKI_Jakarta.shp) data ini didapatkan dari Dinas Citata DKI Jakarta. Data ini akan ditransformasikan menjadi boundary_rt yang sesuai dengan format Main Table yang akan digunakan untuk membuat data asset dan agregat asset per RT.
+
+*Process*
+1. Transformasikan Projection data dari **EPSG:4326 - WGS 84** ke **Project CRS:EPSG:4328 - WGS 84 / UTM Zone 48S**
+* Vector > Data Management Tools > Reproject Layer > Save as new File boundary_rt.shp
+2. Data clean-up:
+  - Remove Kab Kep Seribu
+  - Clean-up several polygon vertices (akan ketemu vertice yang bikin error pada saat joint dengan data building_exposure_kelas.shp).
+3. Rename and Remove several fields:
+ - Lakukan perubahan nama field di QGIS menjadi: 
+![image](https://user-images.githubusercontent.com/4919662/167994816-04fb1a0e-fc6e-4b8c-8d6e-54ff98334928.png)
+Rename from previous fields:
+* id = OBJECTID
+* rt = WADMRT
+* rw = WADMRW
+* kelurahan = WADMKD
+* kecamatan = WADMKC
+* kota = WADMKK
+* id_rt = KDGPUM
+* id_rw = KDFPUM
+* id_kel = KDEPUM
+* id_kec = KDCPUM
+* id_kab = KDPKAB
+* area_m2 = hitung luas polygon menggunakan expression dialog dengan geometry $area 
+Hasil Shapefile:
+
+# ASSET BUILDING
+**Input:**
+Building Exposure shapefile (building_exposure_kelas.shp), consist of old [rw] field. Sumber: Folder Delineasi Kontur.
+- type of data: Point
+- jumlah attribute: 1356528
+- Attribute profile:
+![image](https://user-images.githubusercontent.com/4919662/168077222-71b2ca06-2fd2-4d07-a4ea-72ab4c6e90a6.png)
+
+**Process:**
+Yang dilakukan di sini adalah kita **Join** data **building_exposure_kelas.shp** dengan **boundary_rt**. Kita tidak perlu lagi melakukan join dengan **boundary_rw**, karena di dalam **boundary_rt** sudah tercantum informasi RW.
+Vector > Data Management Tools > Joint Attributes by Locations.
+![image](https://user-images.githubusercontent.com/4919662/168080047-f88ac261-2b8a-4b77-bef3-520b39e76c2b.png)
+
+
+
+
+*Output:*
+building_exposure_kelas_rt.shp
+record number: 1356528
+1. Attrubute Clean-up, remove following fields:
+  -  LUASWH, SRS_ID, Shape_Leng, Shape_Area
+2. export to postgis:
+ - in QGIS drag shp to Browser > PostgreSQL 12 - public
+5. Data QC:
+ - kode rw berbeda dengan 
+ - nama kelurahan berbeda
+   - SUKA PURA ~ SUKAPURA (beda penamaan)
+   - JELAMBAR ~ WIJAYA KUSUMA (pemekaran/ganti kelurahan/memang salah?)
+6. Rename to asset
+ - remove severa
+
+
+
+remove 
+create id_rt =  "ID_KEL" || "RW_NEW" || "RT" 
+
+### REFERENSI
+MANUAL OPERASIONAL PEMELIHARAAN DATABASE JAKSAFE (PDF) - 5 Nov 2015
+[MANUAL UPDATE DATA JAKSAFE.pdf](https://github.com/geoenvo/jaksafe-engine/files/8677482/MANUAL.UPDATE.DATA.JAKSAFE.pdf)
+
+

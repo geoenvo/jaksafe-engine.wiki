@@ -65,18 +65,18 @@ Hasil Shapefile:
  - Lakukan perubahan nama field di QGIS menjadi: 
 ![image](https://user-images.githubusercontent.com/4919662/167994816-04fb1a0e-fc6e-4b8c-8d6e-54ff98334928.png)
 Rename from previous fields:
-* id = OBJECTID
-* rt = WADMRT
-* rw = WADMRW
-* kelurahan = WADMKD
-* kecamatan = WADMKC
-* kota = WADMKK
-* id_rt = KDGPUM
-* id_rw = KDFPUM
-* id_kel = KDEPUM
-* id_kec = KDCPUM
-* id_kab = KDPKAB
-* area_m2 = hitung luas polygon menggunakan expression dialog dengan geometry $area 
+ * id = OBJECTID
+ * rt = WADMRT
+ * rw = WADMRW
+ * kelurahan = WADMKD
+ * kecamatan = WADMKC
+ * kota = WADMKK
+ * id_rt = KDGPUM
+ * id_rw = KDFPUM
+ * id_kel = KDEPUM
+ * id_kec = KDCPUM
+ * id_kab = KDPKAB
+ * area_m2 = hitung luas polygon menggunakan expression dialog dengan geometry $area 
 Hasil Shapefile:
 
 # ASSET BUILDING
@@ -92,16 +92,14 @@ Yang dilakukan di sini adalah kita **Join** data **building_exposure_kelas.shp**
 Vector > Data Management Tools > Joint Attributes by Locations.
 ![image](https://user-images.githubusercontent.com/4919662/168080047-f88ac261-2b8a-4b77-bef3-520b39e76c2b.png)
 
-
-
-
 *Output:*
-building_exposure_kelas_rt.shp
+asset.shp
 record number: 1356528
-1. Attrubute Clean-up, remove following fields:
-  -  LUASWH, SRS_ID, Shape_Leng, Shape_Area
-2. export to postgis:
+1. export to postgis:
  - in QGIS drag shp to Browser > PostgreSQL 12 - public
+2. Attrubute Clean-up, hasil gabungan join tersebut akan menghasilkan atribut dari kedua file, baik exposure, maupun boundary_rt. Tujuan dari Join ini pada hakikatnya adalah mendapatkan informasi boundary (rt, rw, kelurahan, kecamatan, kota, dan luasan) dari boundary_rt. Untuk itu, kita perlu melakukan attribute clean-ip sebagai berikut:
+  -  REMOVE: ID_KEL, KELURAHAN, KECAMATAN, KOTA, RW, id_rw, area_m2_2
+
 5. Data QC:
  - kode rw berbeda dengan 
  - nama kelurahan berbeda

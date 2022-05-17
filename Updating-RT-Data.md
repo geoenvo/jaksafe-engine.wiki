@@ -98,7 +98,9 @@ record number: 1356528
 1. export to postgis:
  - in QGIS drag shp to Browser > PostgreSQL 12 - public
 2. Attrubute Clean-up, hasil gabungan join tersebut akan menghasilkan atribut dari kedua file, baik exposure, maupun boundary_rt. Tujuan dari Join ini pada hakikatnya adalah mendapatkan informasi boundary (rt, rw, kelurahan, kecamatan, kota, dan luasan) dari boundary_rt. Untuk itu, kita perlu melakukan attribute clean-ip sebagai berikut:
-  -  REMOVE: ID_KEL, KELURAHAN, KECAMATAN, KOTA, RW, id_rw, area_m2_2
+  - REMOVE: id_0, geom, join_count, target_fid, ID_KEL, KELURAHAN, KECAMATAN, KOTA, RW, id_rw, area_m2_2, id
+  - RENAME: rw_2 TO rw; kelurahan_ TO kelurahan; kecamatan_ TO kecamatan; kota_2 TO kota; id_rw_2 TO id_rw; id_kel_2 TO id_kel;
+3. ALTER id_rw, id_rt to bigint (before varchar)
 
 5. Data QC:
  - kode rw berbeda dengan 

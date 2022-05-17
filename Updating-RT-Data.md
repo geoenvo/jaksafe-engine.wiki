@@ -101,22 +101,18 @@ record number: 1356528
   - REMOVE: id_0, geom, join_count, target_fid, ID_KEL, KELURAHAN, KECAMATAN, KOTA, RW, id_rw, area_m2_2, id
   - RENAME: rw_2 TO rw; kelurahan_ TO kelurahan; kecamatan_ TO kecamatan; kota_2 TO kota; id_rw_2 TO id_rw; id_kel_2 TO id_kel;
 3. ALTER id_rw, id_rt to bigint (before varchar)
-
-5. Data QC:
- - kode rw berbeda dengan 
- - nama kelurahan berbeda
-   - SUKA PURA ~ SUKAPURA (beda penamaan)
-   - JELAMBAR ~ WIJAYA KUSUMA (pemekaran/ganti kelurahan/memang salah?)
-6. Rename to asset
- - remove severa
+4. Execute script_precalc.sql
 
 
-
-remove 
-create id_rt =  "ID_KEL" || "RW_NEW" || "RT" 
 
 ### REFERENSI
 MANUAL OPERASIONAL PEMELIHARAAN DATABASE JAKSAFE (PDF) - 5 Nov 2015
 [MANUAL UPDATE DATA JAKSAFE.pdf](https://github.com/geoenvo/jaksafe-engine/files/8677482/MANUAL.UPDATE.DATA.JAKSAFE.pdf)
 
+### Catatan
+Data QC:
+ - kode rw berbeda dengan 
+ - nama kelurahan berbeda
+   - SUKA PURA ~ SUKAPURA (beda penamaan)
+   - JELAMBAR ~ WIJAYA KUSUMA (pemekaran/ganti kelurahan/memang salah?)
 

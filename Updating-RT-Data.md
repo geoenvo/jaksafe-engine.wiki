@@ -207,6 +207,72 @@ Result asset_rw_kelas: 38871
 ```
 Result asset_rw: 38871
 
+4. asset_rw_jalan
+Sebelum mengeksekusi script  di bawah ini, pastikan restore/import table road dari database utama.
+```
+drop table if exists asset_rw_jalan;
+create table asset_rw_jalan as
+select id_rw, 'INFRASTRUKTUR' as sector, 'TRANSPORTASI' as subsector, 'JALAN' as asset, rw, kelurahan, kecamatan, kota, sum(length) as total_length_m, kelas
+from road 
+GROUP BY kota, kecamatan, kelurahan, rw, id_rw, kelas
+order by kota, kecamatan, kelurahan, rw, kelas;
+```
+
+Result: 9539
+
+5. asset_jalan_kelas
+
+```
+drop table if exists asset_jalan_kelas;
+create table asset_jalan_kelas(
+id_rw bigint,
+sector varchar(100),
+subsector varchar(50),
+asset varchar(50),
+rw varchar(50),
+kelurahan varchar(50),
+kecamatan varchar(100),
+kota varchar(100),
+total_length1 double precision,
+total_length2 double precision,
+total_length3 double precision,
+total_length double precision
+); 
+--insert 1
+--kelas A1
+insert into asset_jalan_kelas
+select id_rw, sector, subsector, asset, rw, kelurahan, 
+kecamatan, kota, total_length_m, 0, 0, 0 from asset_rw_jalan
+where kelas in ('A1') ;
+--kelas A2
+insert into asset_jalan_kelas
+select id_rw, sector, subsector, asset, rw, kelurahan, 
+kecamatan, kota, 0, total_length_m, 0, 0 from asset_rw_jalan
+where kelas in ('A2') ;
+--kelas A3
+insert into asset_jalan_kelas
+select id_rw, sector, subsector, asset, rw, kelurahan, 
+kecamatan, kota, 0, 0, total_length_m, 0 from asset_rw_jalan
+where kelas in ('A3');
+--kelas is null
+insert into asset_jalan_kelas
+select id_rw, sector, subsector, asset, rw, kelurahan, 
+kecamatan, kota, 0, 0, 0, total_length_m from asset_rw_jalan
+where kelas is null;
+```
+Result: 
+
+6. Gabungkan asset_rw_jalan ke asset_rw & delete data jalan lama dari asset_rw
+
+```
+delete from asset_rw
+where asset = 'JALAN';
+--insert data jalan
+insert into asset_rw
+select id_rw, sector, subsector,asset, rw, kelurahan, 
+kecamatan, kota, total_length1, total_length2, total_length3, total_length, 'L' from asset_jalan_kelas;
+```
+Result: 
 
 ### REFERENSI
 MANUAL OPERASIONAL PEMELIHARAAN DATABASE JAKSAFE (PDF) - 5 Nov 2015

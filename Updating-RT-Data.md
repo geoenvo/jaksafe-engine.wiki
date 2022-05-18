@@ -103,6 +103,67 @@ record number: 1356528
 3. ALTER id_rw, id_rt to bigint (before varchar)
 4. Execute script_precalc.sql
 
+### Script Execution Result
+
+**script_precalc.sql**
+1. Aggregate asset in RW level
+Source table asset
+```
+drop table if exists asset_rw_unit;
+create table asset_rw_unit as 
+select id_rw, sector, subsector, asset, rw, kelurahan, kecamatan, kota, kelas, count(id_asset) as total_asset, sum(area_m2) as total_area_m2
+from asset 
+GROUP BY sector, subsector, asset, kota, kecamatan, kelurahan, rw, id_rw, kelas
+```
+
+Result: 38871 record
+
+```
+	--buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)--
+	drop table if exists asset_rw_kelas;
+	create table asset_rw_kelas(
+	id_rw bigint,
+	sector varchar(100),
+	subsector varchar(50),
+	asset varchar(50),
+	rw varchar(50),
+	kelurahan varchar(50),
+	kecamatan varchar(100),
+	kota varchar(100),
+	total_asset1 bigint,
+	total_asset2 bigint,
+	total_asset3 bigint,
+	total_asset bigint,
+	total_area1 double precision,
+	total_area2 double precision,
+	total_area3 double precision,
+	total_area double precision
+	); 
+	--insert 1
+	--kelas A1
+	 insert into asset_rw_kelas
+	select id_rw, sector, subsector, asset, rw, kelurahan, 
+	kecamatan, kota, total_asset, '0', '0', '0', total_area_m2, '0', '0', '0' from asset_rw_unit
+	where kelas in ('A1') ;
+	--kelas A2
+	insert into asset_rw_kelas
+	select id_rw, sector, subsector, asset, rw, kelurahan, 
+	kecamatan, kota, '0', total_asset, '0', '0', '0', total_area_m2, '0', '0' from asset_rw_unit
+	where kelas in ('A2') ;
+	--kelas A3
+	insert into asset_rw_kelas
+	select id_rw, sector, subsector,asset, rw, kelurahan, 
+	kecamatan, kota, '0', '0', total_asset, '0', '0', '0', total_area_m2, '0' from  asset_rw_unit
+	where kelas in ('A3');
+	--kelas is null
+	insert into asset_rw_kelas
+	select id_rw, sector, subsector,asset, rw, kelurahan, 
+	kecamatan, kota, '0', '0', '0', total_asset, '0', '0', '0', total_area_m2 from  asset_rw_unit
+	where kelas is null;
+```
+
+Result: 38871
+
 
 
 ### REFERENSI

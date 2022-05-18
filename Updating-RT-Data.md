@@ -106,6 +106,11 @@ record number: 1356528
 ### Script Execution Result
 
 **script_precalc.sql**
+Output: 
+a. asset_rw_unit 
+b. asset_rw_kelas
+c. asset_rw
+
 1. Aggregate asset in RW level
 Source table asset
 ```
@@ -116,7 +121,7 @@ from asset
 GROUP BY sector, subsector, asset, kota, kecamatan, kelurahan, rw, id_rw, kelas
 ```
 
-Result: 38871 record
+Result asset_rw_unit : 38871 record
 
 2. Buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)
 
@@ -163,7 +168,7 @@ Result: 38871 record
 	where kelas is null;
 ```
 
-Result: 38871
+Result asset_rw_kelas: 38871
 
 3. Gabungkan asset_rw_agg, asset_rw_unit, dan asset_rw_jalan
 ```	
@@ -200,7 +205,7 @@ Result: 38871
 	rw, kelurahan, kecamatan, kota, (total_asset/3), (total_asset/3), (total_asset/3), total_asset,
 	'U' from asset_rw_agg;
 ```
-Result: 
+Result asset_rw: 38871
 
 
 ### REFERENSI

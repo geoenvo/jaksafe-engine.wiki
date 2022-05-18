@@ -118,8 +118,9 @@ GROUP BY sector, subsector, asset, kota, kecamatan, kelurahan, rw, id_rw, kelas
 
 Result: 38871 record
 
+2. Buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)
+
 ```
-	--buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)--
 	drop table if exists asset_rw_kelas;
 	create table asset_rw_kelas(
 	id_rw bigint,

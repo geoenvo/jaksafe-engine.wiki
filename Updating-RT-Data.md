@@ -165,6 +165,42 @@ Result: 38871 record
 
 Result: 38871
 
+3. Gabungkan asset_rw_agg, asset_rw_unit, dan asset_rw_jalan
+```	
+        drop table if exists asset_rw;
+	create table asset_rw(
+	id_rw bigint,
+	sector varchar(100),
+	subsector varchar(50),
+	asset varchar(50),
+	rw varchar(50),
+	kelurahan varchar(50),
+	kecamatan varchar(100),
+	kota varchar(100),
+	total_asset1 double precision,
+	total_asset2 double precision,
+	total_asset3 double precision,
+	total_asset double precision,
+	unit_type varchar(3) default 'U'
+	); 
+	--insert 1
+	--luas
+	insert into asset_rw
+	select id_rw, sector, subsector, asset, rw, kelurahan, 
+	kecamatan, kota, total_area1, total_area2, total_area3, total_area, 'A' from asset_rw_kelas
+	where asset in ('HUTAN KOTA', 'RTH', 'KUBURAN_MAKAM', 'RAWA', 'DANAU', 'SITU', 'WADUK', 'TAMAN', 'TANAH KOSONG', 'KOLAM_EMPANG', 'SAWAH','KEBUN') ;
+	--unit
+	insert into asset_rw
+	select id_rw, sector, subsector, asset, rw, kelurahan, 
+	kecamatan, kota, total_asset1, total_asset2, total_asset3, total_asset, 'U' from asset_rw_kelas
+	where asset not in ('HUTAN KOTA', 'RTH', 'KUBURAN_MAKAM', 'RAWA', 'DANAU', 'SITU', 'WADUK', 'TAMAN', 'TANAH KOSONG', 'KOLAM_EMPANG', 'SAWAH','KEBUN') ;
+	--insert3
+	insert into asset_rw
+	select id_rw, sector, subsector, asset, 
+	rw, kelurahan, kecamatan, kota, (total_asset/3), (total_asset/3), (total_asset/3), total_asset,
+	'U' from asset_rw_agg;
+```
+Result: 
 
 
 ### REFERENSI

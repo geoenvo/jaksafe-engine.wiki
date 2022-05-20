@@ -122,8 +122,15 @@ Output:
 10. kendaraan_rw_loss
 
 ## Script Execution
-1. Aggregate asset in RW level
-Source table asset
+1. Aggregate asset in RW level (asset_rw_unit)
+Tabel asset_rw_unit berfungsi untuk mengagregasikan tabel asset (yang jumlah recordnya 1,3jt), menjadi agregasi jumlah aset berkategori unit:
+- per kategori aset
+- per rw
+Tabel ini dibutuhkan untuk menjawab pertanyaan seperti:
+- Ada berapa rumah di dalam satu RW?
+- Ada berapa SD di dalam satu RW?
+Source table: asset
+
 ```
 drop table if exists asset_rw_unit;
 create table asset_rw_unit as 
@@ -134,9 +141,11 @@ GROUP BY sector, subsector, asset, kota, kecamatan, kelurahan, rw, id_rw, kelas
 
 Result asset_rw_unit : 38871 record
 
-2. Buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)
+2. asset_rw_kelas
+Mirip dengan tabel asset_rw_unit di atas, Tabel agregat ini berfungsi untuk mengagregasikan jumlah unit asset per rw, namun juga menampilkan jumlah unit asset per kelas hazard (A1, A2, A3).
 
 ```
+-- Buat table gabungan asset_rw_kelas (asset_rw_agg, asset_rw_unit, dan asset_rw_jalan)
 	drop table if exists asset_rw_kelas;
 	create table asset_rw_kelas(
 	id_rw bigint,
